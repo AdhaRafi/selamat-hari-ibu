@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "./hari-ibu.css";
+
+:root {
+  --font-script: "Great Vibes", cursive;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #7d090e;
+  font-family: var(--font-editorial);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: rgba(243, 215, 141, 0.2);
+}
+
+button {
+  touch-action: manipulation;
+}
