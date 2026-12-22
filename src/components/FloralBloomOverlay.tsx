@@ -199,9 +199,9 @@ export function FloralBloomOverlay({
         })}
       </div>
 
-      {/* Soft centered prompt matching @flowers_the_bloom ("Tap to reveal") */}
+      {/* High-contrast scrim prompt over watercolor petals (WCAG AAA even over white peonies) */}
       <div className="bloom-prompt-fade pointer-events-none absolute inset-x-0 bottom-12 z-40 flex flex-col items-center px-6 text-center sm:bottom-16">
-        <span className="rounded-full bg-[#4a141a]/38 px-6 py-2.5 font-editorial text-xl italic tracking-wide text-white shadow-[0_6px_22px_rgba(48,10,16,0.38)] backdrop-blur-[3px] sm:text-2xl">
+        <span className="rounded-full border border-[#f5e3c3]/45 bg-[#4a141a]/88 px-6 py-2.5 font-editorial text-xl italic tracking-wide text-white shadow-[0_8px_24px_rgba(32,6,10,0.48)] backdrop-blur-[4px] sm:text-2xl">
           Ketuk untuk membuka
         </span>
       </div>

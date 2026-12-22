@@ -35,22 +35,22 @@ export const HARI_IBU_QUOTES = [
   {
     id: "q1",
     position: "top-left" as const,
-    text: "Seperti bunga, kehadiran Ibu selalu membawa ketenangan dan kebahagiaan.",
+    text: "Seperti bunga, kehadiran Ibu selalu bikin rumah terasa hangat dan tenang.",
   },
   {
     id: "q2",
     position: "bottom-left" as const,
-    text: "Seperti kelopak yang lembut, kasih sayang Ibu selalu memeluk dengan hangat dan aman.",
+    text: "Terima kasih ya, Bu, sudah selalu sabar mengingatkan Rafi dengan penuh kasih.",
   },
   {
     id: "q3",
     position: "top-right" as const,
-    text: "Bu, cinta Ibu terus mekar di hati kami setiap hari tanpa pernah layu.",
+    text: "Doa dan sayang Ibu selalu tinggal di hati Rafi setiap hari.",
   },
   {
     id: "q4",
     position: "bottom-right" as const,
-    text: "Kasih sayang Ibu selalu tumbuh dan menguatkan, apa pun musim kehidupan.",
+    text: "Semoga Ibu selalu sehat dan bahagia, sebagaimana Ibu selalu menjaga kami.",
   },
 ];
 
@@ -133,9 +133,9 @@ export const MEMORY_GRID_PHOTOS: {
 export const HARI_IBU_LETTER = {
   salutation: "Untuk Ibu Tersayang,",
   paragraphs: [
-    "Selamat Hari Ibu, Bu. Terima kasih atas kasih sayang, kesabaran, dan perhatian Ibu yang tidak pernah putus untuk kami. Selelah atau sesibuk apa pun hari Ibu, Ibu selalu hadir untuk mendengarkan, mendoakan, dan menguatkan langkah kami. Cinta Ibu bagaikan bunga yang selalu mekar di hidup kami—memberi kehangatan, keteduhan, dan kebahagiaan setiap hari. Mungkin tidak selalu terucap, tapi sungguh kami sangat bersyukur atas setiap pengorbanan Ibu.",
-    "Bu, Ibu adalah sosok terindah sekaligus terkuat yang pernah kami miliki. Terima kasih atas semua nasihat, bimbingan, dan cinta tulus yang tak pernah meminta balasan. Semoga Ibu selalu diberi kesehatan, ketenangan, dan selalu merasakan betapa berharga serta dicintainya Ibu—bukan hanya hari ini, melainkan setiap hari. Ibu pantas mendapatkan segala kebahagiaan di dunia. Sayang Ibu selalu.",
+    "Selamat Hari Ibu, Bu. Terima kasih sudah selalu sabar menghadapi Rafi sampai hari ini. Rafi minta maaf ya, Bu, kalau kadang masih suka ngeyel atau menunda-nunda, apalagi pas Ibu sedang mengingatkan soal sholat. Padahal Rafi tahu, Ibu mengingatkan terus itu karena Ibu sayang dan mau yang terbaik buat Rafi.",
+    "Terima kasih juga buat semua doa Ibu yang tidak pernah putus, walaupun Rafi jarang bilang langsung. Pelan-pelan Rafi mau terus belajar biar lebih rajin sholatnya dan bisa bikin Ibu tenang. Semoga Ibu selalu sehat, panjang umur, dan bahagia. Sayang Ibu selalu.",
   ],
-  closing: "Dengan sepenuh hati,",
-  signature: "Anakmu",
+  closing: "Dari anakmu,",
+  signature: "Rafi",
 };

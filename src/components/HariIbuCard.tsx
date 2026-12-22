@@ -164,7 +164,7 @@ function WaxSealMedallion({
       />
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center font-editorial font-bold uppercase tracking-[0.08em] text-[#5e3e12]/90 [text-shadow:0_1px_0_rgba(255,235,175,0.55),0_-1px_0_rgba(68,42,8,0.28)] ${
+        className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center font-editorial font-bold uppercase tracking-[0.08em] text-[#432a08] [text-shadow:0_1px_0_rgba(255,235,175,0.55),0_-1px_0_rgba(68,42,8,0.28)] ${
           compact ? "text-[9px] leading-[1.06] sm:text-xs" : "text-sm leading-[1.12] sm:text-base"
         }`}
       >
@@ -261,6 +261,8 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
   const fadeRafRef = useRef<number | null>(null);
   const revealTimerRef = useRef<number | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const lightboxCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const lastFocusedBeforeLightboxRef = useRef<HTMLElement | null>(null);
 
   const asset = useCallback(
     (p: string) => resolveHariIbuAsset(p, assetBase),
@@ -436,6 +438,19 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
       }
     };
   }, [cancelFade]);
+
+  useEffect(() => {
+    if (selectedPhoto) {
+      lastFocusedBeforeLightboxRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      lightboxCloseBtnRef.current?.focus();
+    } else if (lastFocusedBeforeLightboxRef.current) {
+      lastFocusedBeforeLightboxRef.current.focus();
+      lastFocusedBeforeLightboxRef.current = null;
+    }
+  }, [selectedPhoto]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -795,7 +810,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
                     Selamat
                   </p>
 
-                  <h1 className="font-script mt-0.5 whitespace-nowrap text-[3.05rem] leading-[1.08] font-normal text-[#261612] min-[390px]:text-[3.45rem] sm:text-[4.8rem]">
+                  <h1 className="font-script mt-0.5 text-[3.05rem] leading-[1.08] font-normal text-[#261612] min-[390px]:text-[3.45rem] sm:whitespace-nowrap sm:text-[4.8rem]">
                     Hari Ibu!
                   </h1>
 
@@ -1140,7 +1155,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
                     className={`block rounded-full transition-all duration-300 ${
                       active
                         ? "h-2.5 w-6 bg-[#e9c87a]"
-                        : "h-2.5 w-2.5 bg-[#f7e7cb]/45 hover:bg-[#f7e7cb]/80"
+                        : "h-2.5 w-2.5 bg-[#f7e7cb]/75 ring-1 ring-[#f7e7cb]/45 hover:bg-[#f7e7cb]"
                     }`}
                   />
                 </button>
@@ -1178,6 +1193,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
             className="relative w-full max-w-2xl rounded-2xl bg-[#fbf6ec] p-2.5 shadow-2xl ring-1 ring-[#d8c3a0] sm:p-4"
           >
             <button
+              ref={lightboxCloseBtnRef}
               type="button"
               onClick={() => setSelectedPhoto(null)}
               aria-label="Tutup tampilan foto"

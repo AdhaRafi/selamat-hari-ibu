@@ -8,8 +8,13 @@
 }
 
 .hari-ibu-root :focus-visible {
-  outline: 2px solid #f3d78d;
+  outline: 3px solid #f3d78d;
   outline-offset: 2px;
+}
+
+.scalloped-card-surface :focus-visible {
+  outline: 3px solid #7a1217;
+  outline-offset: 3px;
 }
 
 .font-script {
