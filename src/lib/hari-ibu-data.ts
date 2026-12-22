@@ -22,13 +22,13 @@ export function resolveHariIbuAsset(path: string, assetBase = ""): string {
  * for the radial bloom reveal after the envelope opens.
  */
 export const BLOOM_FLOWER_SPRITES = [
-  "/hari-ibu/flowers/flower-1.png", // Blush pink watercolor peony
-  "/hari-ibu/flowers/flower-7.png", // Cream ivory peony
-  "/hari-ibu/flowers/flower-4.png", // Pastel blush lily
-  "/hari-ibu/flowers/flower-5.png", // Soft pink hydrangea cluster
-  "/hari-ibu/flowers/flower-6.png", // Ivory magnolia with gold center
-  "/hari-ibu/flowers/flower-3.png", // Deep crimson watercolor rose
-  "/hari-ibu/flowers/flower-8.png", // Speckled blush Oriental lily
+  "/hari-ibu/flowers/flower-1.webp", // Blush pink watercolor peony
+  "/hari-ibu/flowers/flower-7.webp", // Cream ivory peony
+  "/hari-ibu/flowers/flower-4.webp", // Pastel blush lily
+  "/hari-ibu/flowers/flower-5.webp", // Soft pink hydrangea cluster
+  "/hari-ibu/flowers/flower-6.webp", // Ivory magnolia with gold center
+  "/hari-ibu/flowers/flower-3.webp", // Deep crimson watercolor rose
+  "/hari-ibu/flowers/flower-8.webp", // Speckled blush Oriental lily
 ] as const;
 
 export const HARI_IBU_QUOTES = [

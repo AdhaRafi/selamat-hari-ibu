@@ -197,3 +197,15 @@ export function playPageTurnSfx(): void {
     // Best-effort
   }
 }
+
+/** Immediately suspend Web Audio when the user leaves or closes the browser tab */
+export function stopAllSfx(): void {
+  if (!sharedCtx) return;
+  try {
+    if (sharedCtx.state === "running") {
+      void sharedCtx.suspend();
+    }
+  } catch {
+    // Ignore
+  }
+}

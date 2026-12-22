@@ -1,4 +1,4 @@
-/* Scrapbook, Vintage Envelope & Watercolor Floral Bloom styling for /hari-ibu */
+/* Scrapbook, Vintage Envelope & 60fps Mobile-Optimized Watercolor Floral Bloom */
 
 .hari-ibu-root {
   font-family: var(--font-editorial), Georgia, "Times New Roman", serif;
@@ -25,43 +25,47 @@
   font-family: var(--font-editorial), Georgia, serif;
 }
 
-/* Velvet crimson envelope surface */
+/* Velvet crimson envelope surface (pure GPU gradient — zero SVG feTurbulence stall on mobile) */
 .crimson-envelope-bg {
   background-color: #960b10;
-  background-image:
-    radial-gradient(ellipse at 50% 35%, rgba(196, 26, 32, 0.34) 0%, rgba(114, 7, 11, 0.55) 100%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  background-image: radial-gradient(
+    ellipse at 50% 36%,
+    rgba(198, 28, 35, 0.42) 0%,
+    rgba(116, 7, 12, 0.65) 100%
+  );
 }
 
-/* 3D envelope top flap opening transition */
+/* 3D envelope top flap opening transition (compositor-only transform) */
 .envelope-stage {
-  perspective: 1800px;
+  perspective: 1400px;
 }
 
 .envelope-top-flap {
   transform-origin: top center;
-  transform-style: preserve-3d;
-  transition: transform 820ms cubic-bezier(0.32, 0.08, 0.24, 1);
+  backface-visibility: hidden;
+  will-change: transform;
+  transition: transform 680ms cubic-bezier(0.32, 0.08, 0.22, 1);
 }
 
 .envelope-top-flap.is-open {
-  transform: rotateX(176deg);
+  transform: rotateX(174deg);
 }
 
-/* Scalloped postage-stamp card outer drop-shadow wrapper */
+/* Lightweight single shadow wrapper for scalloped card */
 .scalloped-card-shadow {
-  filter: drop-shadow(0 20px 30px rgba(45, 7, 9, 0.38))
-    drop-shadow(0 4px 10px rgba(45, 7, 9, 0.24));
+  filter: drop-shadow(0 12px 20px rgba(45, 7, 9, 0.34));
 }
 
-/* Outward convex postage-stamp scallop mask on all 4 edges (clean subpixel-safe cutout) */
+/* Outward convex postage-stamp scallop mask on all 4 edges */
 .scalloped-card-surface {
   --scallop-r: 9px;
   --scallop-step: 18px;
   background-color: #efe3ce;
-  background-image:
-    radial-gradient(circle at 50% 45%, rgba(255, 250, 240, 0.45) 0%, rgba(219, 198, 166, 0.25) 100%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.085'/%3E%3C/svg%3E");
+  background-image: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 250, 240, 0.5) 0%,
+    rgba(219, 198, 166, 0.28) 100%
+  );
   -webkit-mask-image:
     radial-gradient(circle calc(var(--scallop-r) - 0.5px) at 50% var(--scallop-r), #000 94%, transparent 100%),
     radial-gradient(circle calc(var(--scallop-r) - 0.5px) at 50% calc(100% - var(--scallop-r)), #000 94%, transparent 100%),
@@ -111,7 +115,7 @@
 
 /* Irregular torn-paper cutout style for the 4 love notes */
 .torn-note-shadow {
-  filter: drop-shadow(0 5px 9px rgba(58, 28, 20, 0.16));
+  filter: drop-shadow(0 4px 7px rgba(58, 28, 20, 0.15));
 }
 
 .torn-note-paper {
@@ -162,104 +166,117 @@
   );
 }
 
-/* Watercolor radial flower canopy burst (@flowers_the_bloom inspired) */
+/* 60fps compositor-only watercolor radial flower burst (@flowers_the_bloom inspired) */
 @keyframes bloom-burst-out {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.14) rotate(var(--r-start));
+    transform: translate3d(-50%, -50%, 0) scale(0.08) rotate(var(--r-start));
   }
-  26% {
-    opacity: 0.96;
+  22% {
+    opacity: 1;
   }
   100% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(var(--tx), var(--ty), 0) scale(var(--s-end)) rotate(var(--r-end));
+    transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty)), 0)
+      scale(var(--s-end)) rotate(var(--r-end));
   }
 }
 
-@keyframes bloom-canopy-breathe {
-  0%,
-  100% {
-    transform: scale(1);
+@keyframes bloom-mist-in {
+  0% {
+    opacity: 0;
   }
-  50% {
-    transform: scale(1.032);
+  100% {
+    opacity: 1;
   }
 }
 
 @keyframes bloom-prompt-in {
   0% {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .bloom-petal-sprite {
   will-change: transform, opacity;
-  animation: bloom-burst-out var(--dur, 1150ms) cubic-bezier(0.18, 0.88, 0.28, 1) var(--delay, 0ms) both;
+  contain: layout style;
+  animation: bloom-burst-out var(--dur, 920ms) cubic-bezier(0.2, 0.85, 0.25, 1) var(--delay, 0ms) both;
 }
 
-.bloom-canopy-inner {
-  animation: bloom-canopy-breathe 5.4s ease-in-out 1.8s infinite;
+.bloom-mist-bg {
+  animation: bloom-mist-in 850ms ease-out 420ms both;
 }
 
 .bloom-prompt-fade {
-  animation: bloom-prompt-in 750ms cubic-bezier(0.22, 1, 0.36, 1) 1.65s both;
+  animation: bloom-prompt-in 620ms cubic-bezier(0.22, 1, 0.36, 1) 1.55s both;
 }
 
-/* Card reveal transitions */
+/* Card reveal transitions (compositor-only transform + opacity) */
 @keyframes card-emerge {
   0% {
     opacity: 0;
-    transform: translateY(28px) scale(0.96);
+    transform: translate3d(0, 22px, 0) scale(0.97);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes letter-fade {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 8px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .anim-card-emerge {
-  animation: card-emerge 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: card-emerge 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .anim-letter-fade {
-  animation: letter-fade 650ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: letter-fade 560ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 
 .anim-letter-fade-delay {
-  animation: letter-fade 680ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+  animation: letter-fade 600ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+/* Vestibular-safe gentle bloom fade when OS Reduce Motion / Battery Saver is active */
+@keyframes bloom-gentle-fade {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty)), 0)
+      scale(calc(var(--s-end) * 0.94)) rotate(var(--r-end));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty)), 0)
+      scale(var(--s-end)) rotate(var(--r-end));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .envelope-top-flap,
-  .bloom-petal-sprite,
-  .bloom-canopy-inner,
-  .bloom-prompt-fade,
-  .anim-card-emerge,
-  .anim-letter-fade,
-  .anim-letter-fade-delay {
-    animation: none !important;
-    transition: none !important;
+  .envelope-top-flap {
+    transition: opacity 420ms ease-out;
   }
 
   .bloom-petal-sprite {
-    opacity: 1;
-    transform: translate(-50%, -50%) translate3d(var(--tx), var(--ty), 0) scale(var(--s-end)) rotate(var(--r-end));
+    animation: bloom-gentle-fade 520ms ease-out calc(var(--delay, 0ms) * 0.55) both;
+  }
+
+  .anim-card-emerge,
+  .anim-letter-fade,
+  .anim-letter-fade-delay {
+    animation: bloom-mist-in 380ms ease-out both;
   }
 }

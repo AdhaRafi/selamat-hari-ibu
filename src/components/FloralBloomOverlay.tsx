@@ -6,9 +6,9 @@ import { BLOOM_FLOWER_SPRITES, resolveHariIbuAsset } from "@/lib/hari-ibu-data";
 interface BloomNode {
   id: number;
   src: string;
-  tx: string; // offset from viewport center (vw)
-  ty: string; // offset from viewport center (vh)
-  size: string; // responsive vmax size so edges fill completely on mobile & desktop
+  tx: string;
+  ty: string;
+  size: string;
   scaleEnd: number;
   rStart: number;
   rEnd: number;
@@ -18,11 +18,10 @@ interface BloomNode {
 }
 
 /**
- * Deterministic 44-flower radial bloom cloud inspired by @flowers_the_bloom:
- * - Wave 1 (core): erupts immediately from center over the opened envelope
- * - Wave 2 (inner ring): expands into an organic pastel/crimson bouquet cloud
- * - Wave 3 (outer ring): reaches ~80% of the viewport
- * - Wave 4 (canopy corners & edges): seals every edge & corner in a dense watercolor tapestry
+ * Mobile-first 60fps 26-flower radial watercolor bloom canopy:
+ * - Zero filter: drop-shadow and zero backdrop-blur (pure GPU transform + opacity)
+ * - Compact WebP sprites (~10–20 KB each) pre-decoded before animation starts
+ * - 4 unmistakable staggered waves so the bloom clearly unfolds outward from the envelope center
  */
 function buildBloomNodes(): BloomNode[] {
   const nodes: BloomNode[] = [];
@@ -31,97 +30,91 @@ function buildBloomNodes(): BloomNode[] {
   const spriteAt = (n: number) =>
     BLOOM_FLOWER_SPRITES[n % BLOOM_FLOWER_SPRITES.length];
 
-  // Wave 1: 6 core blossoms directly at center
-  const coreOffsets: Array<[number, number, number]> = [
-    [0, 0, 1.15],
-    [-8, -7, 1.05],
-    [9, -6, 1.08],
-    [-7, 8, 1.05],
-    [8, 9, 1.1],
-    [1, -11, 1.02],
+  // Wave 1 (240ms–780ms): 4 core center blossoms erupting right out of the opened envelope
+  const core: Array<[number, number, number]> = [
+    [0, 0, 1.12],
+    [-11, -9, 1.05],
+    [12, -8, 1.08],
+    [2, 11, 1.06],
   ];
-  coreOffsets.forEach(([x, y, s], i) => {
+  core.forEach(([x, y, s], i) => {
     nodes.push({
       id: id++,
       src: spriteAt(i),
       tx: `${x}vw`,
       ty: `${y}vh`,
-      size: "clamp(190px, 28vmax, 380px)",
+      size: "clamp(195px, 34vmax, 390px)",
       scaleEnd: s,
-      rStart: (i % 2 === 0 ? -1 : 1) * (24 + i * 7),
-      rEnd: (i % 2 === 0 ? 1 : -1) * (6 + i * 4),
-      delayMs: 140 + i * 55,
-      durMs: 900,
+      rStart: i % 2 === 0 ? -28 : 28,
+      rEnd: i % 2 === 0 ? 6 : -8,
+      delayMs: 240 + i * 75,
+      durMs: 760,
       zIndex: 24 + i,
     });
   });
 
-  // Wave 2: 12 blossoms forming the lush mid-bouquet cloud
-  for (let i = 0; i < 12; i++) {
-    const angle = (i / 12) * Math.PI * 2 + 0.22;
-    const rx = 21 + (i % 3) * 4;
-    const ry = 22 + ((i + 1) % 3) * 4;
+  // Wave 2 (520ms–1220ms): 8 inner ring blossoms expanding the bouquet cloud
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + 0.3;
+    const rx = 24 + (i % 2) * 5;
+    const ry = 23 + ((i + 1) % 2) * 5;
     nodes.push({
       id: id++,
       src: spriteAt(i + 2),
       tx: `${Math.round(Math.cos(angle) * rx)}vw`,
       ty: `${Math.round(Math.sin(angle) * ry)}vh`,
-      size: "clamp(200px, 31vmax, 420px)",
-      scaleEnd: 1.02 + (i % 3) * 0.08,
-      rStart: (i % 2 === 0 ? -36 : 36),
-      rEnd: ((i * 19) % 44) - 22,
-      delayMs: 380 + i * 48,
-      durMs: 1080,
-      zIndex: 14 + (i % 8),
+      size: "clamp(215px, 37vmax, 430px)",
+      scaleEnd: 1.06 + (i % 2) * 0.08,
+      rStart: i % 2 === 0 ? -34 : 34,
+      rEnd: ((i * 19) % 36) - 18,
+      delayMs: 520 + i * 65,
+      durMs: 880,
+      zIndex: 14 + (i % 6),
     });
   }
 
-  // Wave 3: 16 blossoms expanding cleanly to the full viewport edges
-  for (let i = 0; i < 16; i++) {
-    const angle = (i / 16) * Math.PI * 2 + 0.1;
-    const rx = 38 + (i % 2) * 8;
-    const ry = 39 + ((i + 1) % 2) * 8;
+  // Wave 3 (840ms–1660ms): 8 outer ring blossoms sweeping cleanly to screen edges
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + 0.08;
+    const rx = 42 + (i % 2) * 5;
+    const ry = 40 + ((i + 1) % 2) * 6;
     nodes.push({
       id: id++,
       src: spriteAt(i + 4),
       tx: `${Math.round(Math.cos(angle) * rx)}vw`,
       ty: `${Math.round(Math.sin(angle) * ry)}vh`,
-      size: "clamp(220px, 34vmax, 460px)",
-      scaleEnd: 1.08 + (i % 3) * 0.08,
-      rStart: (i % 2 === 0 ? 40 : -40),
-      rEnd: ((i * 23) % 50) - 25,
-      delayMs: 740 + i * 42,
-      durMs: 1180,
-      zIndex: 6 + (i % 6),
+      size: "clamp(235px, 41vmax, 470px)",
+      scaleEnd: 1.14 + (i % 2) * 0.08,
+      rStart: i % 2 === 0 ? 36 : -36,
+      rEnd: ((i * 23) % 42) - 21,
+      delayMs: 840 + i * 60,
+      durMs: 920,
+      zIndex: 6 + (i % 4),
     });
   }
 
-  // Wave 4: 10 corner & perimeter canopy seals (guarantees 100% edge-to-edge fill on any aspect ratio)
-  const perimeter: Array<[number, number, number]> = [
-    [-46, -44, 1.24],
-    [46, -44, 1.24],
-    [-46, 44, 1.24],
-    [46, 44, 1.24],
-    [0, -47, 1.2],
-    [0, 47, 1.2],
-    [-49, 0, 1.22],
-    [49, 0, 1.22],
-    [-25, -45, 1.15],
-    [25, 45, 1.15],
+  // Wave 4 (1120ms–1920ms): 6 perimeter corner seals (100% edge-to-edge coverage on mobile & desktop)
+  const corners: Array<[number, number, number]> = [
+    [-44, -42, 1.24],
+    [44, -42, 1.24],
+    [-44, 42, 1.24],
+    [44, 42, 1.24],
+    [0, -45, 1.22],
+    [0, 45, 1.22],
   ];
-  perimeter.forEach(([x, y, s], i) => {
+  corners.forEach(([x, y, s], i) => {
     nodes.push({
       id: id++,
       src: spriteAt(i + 1),
       tx: `${x}vw`,
       ty: `${y}vh`,
-      size: "clamp(240px, 37vmax, 490px)",
+      size: "clamp(245px, 43vmax, 500px)",
       scaleEnd: s,
-      rStart: i % 2 === 0 ? -30 : 30,
-      rEnd: ((i * 17) % 36) - 18,
-      delayMs: 1050 + i * 45,
-      durMs: 1150,
-      zIndex: 2 + (i % 4),
+      rStart: i % 2 === 0 ? -24 : 24,
+      rEnd: ((i * 15) % 30) - 15,
+      delayMs: 1120 + i * 55,
+      durMs: 860,
+      zIndex: 2 + (i % 3),
     });
   });
 
@@ -151,27 +144,27 @@ export function FloralBloomOverlay({
         }
       }}
       aria-label="Ketuk layar bunga untuk membuka kartu ucapan Hari Ibu"
-      className={`fixed inset-0 z-50 cursor-pointer overflow-hidden select-none transition-all duration-[850ms] ease-out ${
+      className={`fixed inset-0 z-50 cursor-pointer overflow-hidden select-none transition-all duration-700 ease-out will-change-[opacity,transform] ${
         dissolving
           ? "pointer-events-none scale-105 opacity-0"
           : "scale-100 opacity-100"
       }`}
     >
-      {/* Warm ivory-blush floral mist that gently fills behind expanding blossoms */}
+      {/* Soft warm ivory-blush mist behind the expanding bouquet */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[#f6efe1]/0 transition-colors duration-[1400ms]"
+        className="bloom-mist-bg pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(246, 239, 225, 0.94) 0%, rgba(244, 225, 222, 0.88) 55%, rgba(236, 206, 206, 0.78) 100%)",
-          animation: "letter-fade 900ms ease-out 450ms both",
+            "radial-gradient(circle at 50% 50%, rgba(246, 239, 225, 0.94) 0%, rgba(244, 224, 220, 0.9) 60%, rgba(235, 204, 204, 0.84) 100%)",
         }}
       />
 
-      {/* Full-viewport radial watercolor flower tapestry */}
+      {/* Full-viewport radial watercolor flower tapestry (pure GPU transform + opacity) */}
       <div
         aria-hidden="true"
-        className="bloom-canopy-inner pointer-events-none relative h-full w-full"
+        className="pointer-events-none relative h-full w-full"
+        style={{ contain: "layout style paint" }}
       >
         {BLOOM_NODES.map((node) => {
           const style = {
@@ -192,16 +185,17 @@ export function FloralBloomOverlay({
               key={node.id}
               src={resolveHariIbuAsset(node.src, assetBase)}
               alt=""
+              decoding="async"
               style={style}
-              className="bloom-petal-sprite pointer-events-none absolute left-1/2 top-1/2 object-contain drop-shadow-[0_6px_14px_rgba(92,32,42,0.16)]"
+              className="bloom-petal-sprite pointer-events-none absolute left-1/2 top-1/2 object-contain"
             />
           );
         })}
       </div>
 
-      {/* High-contrast scrim prompt over watercolor petals (WCAG AAA even over white peonies) */}
+      {/* Solid high-contrast scrim prompt (WCAG AAA, zero GPU backdrop-blur readback) */}
       <div className="bloom-prompt-fade pointer-events-none absolute inset-x-0 bottom-12 z-40 flex flex-col items-center px-6 text-center sm:bottom-16">
-        <span className="rounded-full border border-[#f5e3c3]/45 bg-[#4a141a]/88 px-6 py-2.5 font-editorial text-xl italic tracking-wide text-white shadow-[0_8px_24px_rgba(32,6,10,0.48)] backdrop-blur-[4px] sm:text-2xl">
+        <span className="rounded-full border border-[#f5e3c3]/50 bg-[#4a141a]/92 px-6 py-2.5 font-editorial text-xl italic tracking-wide text-white shadow-[0_8px_20px_rgba(32,6,10,0.45)] sm:text-2xl">
           Ketuk untuk membuka
         </span>
       </div>

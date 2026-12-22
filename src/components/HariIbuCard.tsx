@@ -24,6 +24,7 @@ import {
   playBloomRevealSfx,
   playEnvelopeOpenSfx,
   playPageTurnSfx,
+  stopAllSfx,
 } from "@/lib/hari-ibu-sfx";
 
 type Stage = "closed" | "blooming" | "revealing" | "opened";
@@ -119,10 +120,11 @@ function WaxSealMedallion({
   return (
     <span className={`relative inline-flex items-center justify-center ${className}`}>
       <img
-        src={resolveHariIbuAsset("/hari-ibu/wax-seal.png", assetBase)}
+        src={resolveHariIbuAsset("/hari-ibu/wax-seal.webp", assetBase)}
         alt=""
         aria-hidden="true"
-        className="h-full w-full object-contain drop-shadow-[0_12px_22px_rgba(32,3,4,0.58)]"
+        decoding="async"
+        className="h-full w-full object-contain drop-shadow-[0_10px_16px_rgba(32,3,4,0.5)]"
       />
       <span
         aria-hidden="true"
@@ -152,10 +154,11 @@ function ScallopedCard({
     <div className={`relative mx-auto w-full max-w-[840px] ${className}`}>
       {/* Real Pinterest kraft heart washi tape holding the top center of the card */}
       <img
-        src={resolveHariIbuAsset("/hari-ibu/kraft-tape.png", assetBase)}
+        src={resolveHariIbuAsset("/hari-ibu/kraft-tape.webp", assetBase)}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -top-4 left-1/2 z-30 h-7 w-28 -translate-x-1/2 -rotate-[1deg] object-contain drop-shadow-[0_3px_6px_rgba(56,30,14,0.24)] sm:-top-5 sm:h-10 sm:w-44"
+        decoding="async"
+        className="pointer-events-none absolute -top-4 left-1/2 z-30 h-7 w-28 -translate-x-1/2 -rotate-[1deg] object-contain sm:-top-5 sm:h-10 sm:w-44"
       />
 
       {/* Overlapping Pinterest scrapbook stickers */}
@@ -229,11 +232,21 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
     [assetBase],
   );
 
-  // Preload Pinterest watercolor bloom sprites while envelope is closed so eruption is instant
+  // Preload & GPU-decode compact WebP watercolor flower sprites while envelope is closed so bloom runs at 60fps
   useEffect(() => {
-    for (const src of BLOOM_FLOWER_SPRITES) {
+    for (const src of [
+      ...BLOOM_FLOWER_SPRITES,
+      "/hari-ibu/bouquet.webp",
+      "/hari-ibu/stitched-heart.webp",
+      "/hari-ibu/kraft-tape.webp",
+      "/hari-ibu/mom-backdrop.jpg",
+    ]) {
       const preload = new Image();
+      preload.decoding = "async";
       preload.src = asset(src);
+      if (typeof preload.decode === "function") {
+        void preload.decode().catch(() => {});
+      }
     }
   }, [asset]);
 
@@ -303,8 +316,61 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
     setStage("revealing");
     revealTimerRef.current = window.setTimeout(() => {
       setStage("opened");
-    }, 860);
+    }, 720);
   }, [stage, startMusicFromGesture]);
+
+  const stopAudioImmediately = useCallback(() => {
+    cancelFade();
+    stopAllSfx();
+    const audio = audioRef.current;
+    if (audio) {
+      try {
+        audio.pause();
+      } catch {
+        // Ignore
+      }
+    }
+    if (typeof navigator !== "undefined" && "mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.playbackState = "none";
+      } catch {
+        // Ignore
+      }
+    }
+  }, [cancelFade]);
+
+  // Immediately stop background music & SFX whenever the user closes Chrome, switches apps, or locks the phone
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopAudioImmediately();
+      }
+    };
+    const handlePageExit = () => {
+      stopAudioImmediately();
+      const audio = audioRef.current;
+      if (audio) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // Ignore
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("freeze", handlePageExit);
+    window.addEventListener("pagehide", handlePageExit);
+    window.addEventListener("beforeunload", handlePageExit);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("freeze", handlePageExit);
+      window.removeEventListener("pagehide", handlePageExit);
+      window.removeEventListener("beforeunload", handlePageExit);
+      stopAudioImmediately();
+    };
+  }, [stopAudioImmediately]);
 
   const closeEnvelope = useCallback(() => {
     if (revealTimerRef.current !== null) {
@@ -461,15 +527,6 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
               <stop offset="65%" stopColor="#9c0c12" />
               <stop offset="100%" stopColor="#b01016" />
             </linearGradient>
-            <filter id="flapShadow" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow
-                dx="0"
-                dy="-4"
-                stdDeviation="10"
-                floodColor="#3b0204"
-                floodOpacity="0.45"
-              />
-            </filter>
           </defs>
 
           <polygon points="0,0 500,500 0,1000" fill="url(#envLeft)" />
@@ -492,11 +549,13 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
             strokeOpacity="0.42"
             strokeWidth="2"
           />
+          {/* Lightweight soft shadow band above bottom flap (zero SVG filter cost on mobile) */}
           <polygon
-            points="0,1000 500,485 1000,1000"
-            fill="url(#envBottom)"
-            filter="url(#flapShadow)"
+            points="0,992 500,476 1000,992 1000,1000 0,1000"
+            fill="#470306"
+            fillOpacity="0.34"
           />
+          <polygon points="0,1000 500,485 1000,1000" fill="url(#envBottom)" />
         </svg>
 
         {/* Top Hinged Flap rotating open upward */}
@@ -509,7 +568,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
             viewBox="0 0 1000 560"
             preserveAspectRatio="none"
             aria-hidden="true"
-            className="h-full w-full drop-shadow-[0_14px_22px_rgba(45,2,5,0.52)]"
+            className="h-full w-full"
           >
             <defs>
               <linearGradient id="envTop" x1="0.5" y1="0" x2="0.5" y2="1">
@@ -518,6 +577,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
                 <stop offset="100%" stopColor="#85080d" />
               </linearGradient>
             </defs>
+            <polygon points="0,0 1000,0 500,552" fill="#3a0205" fillOpacity="0.32" />
             <polygon points="0,0 1000,0 500,540" fill="url(#envTop)" />
           </svg>
         </div>
@@ -648,20 +708,20 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
         </svg>
       </div>
 
-      {/* Top Safe-Area Utility Bar: Tutup Amplop + Counter */}
+      {/* Top Safe-Area Utility Bar: Tutup Amplop + Counter (solid translucent pills — zero backdrop-blur stall) */}
       <header className="relative z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
         <button
           type="button"
           onClick={closeEnvelope}
           aria-label="Tutup amplop"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#f5e3c3]/35 bg-[#5a070b]/72 px-3 py-2 font-sans text-xs font-semibold text-[#fdf1dc] backdrop-blur-xs transition-colors hover:bg-[#5a070b]/90 sm:gap-2 sm:px-4"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#f5e3c3]/40 bg-[#5a070b]/88 px-3 py-2 font-sans text-xs font-semibold text-[#fdf1dc] transition-colors hover:bg-[#5a070b] sm:gap-2 sm:px-4"
         >
           <EnvelopeSmallIcon className="h-4 w-4 shrink-0" />
           <span className="hidden min-[400px]:inline">Tutup Amplop</span>
           <span className="min-[400px]:hidden">Tutup</span>
         </button>
 
-        <span className="inline-flex min-h-11 items-center rounded-full border border-[#f5e3c3]/25 bg-[#5a070b]/55 px-3.5 font-sans text-xs font-semibold text-[#f8e7ca] backdrop-blur-xs">
+        <span className="inline-flex min-h-11 items-center rounded-full border border-[#f5e3c3]/35 bg-[#5a070b]/82 px-3.5 font-sans text-xs font-semibold text-[#f8e7ca]">
           {cardIndex + 1}/{TOTAL_CARDS}
         </span>
       </header>
@@ -683,17 +743,19 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
                 <>
                   {/* Real Pinterest stitched maroon heart overlapping top-left */}
                   <img
-                    src={asset("/hari-ibu/stitched-heart.png")}
+                    src={asset("/hari-ibu/stitched-heart.webp")}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -left-0.5 -top-5 z-20 w-18 -rotate-12 drop-shadow-[0_8px_14px_rgba(45,7,9,0.28)] min-[400px]:w-20 sm:-left-11 sm:-top-10 sm:w-36"
+                    decoding="async"
+                    className="pointer-events-none absolute -left-0.5 -top-5 z-20 w-18 -rotate-12 min-[400px]:w-20 sm:-left-11 sm:-top-10 sm:w-36"
                   />
                   {/* Real Pinterest kraft red rose bouquet overlapping bottom-left */}
                   <img
-                    src={asset("/hari-ibu/bouquet.png")}
+                    src={asset("/hari-ibu/bouquet.webp")}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-5 -left-0.5 z-20 w-18 -rotate-6 drop-shadow-[0_10px_16px_rgba(45,7,9,0.3)] min-[400px]:w-20 sm:-bottom-9 sm:-left-11 sm:w-36"
+                    decoding="async"
+                    className="pointer-events-none absolute -bottom-5 -left-0.5 z-20 w-18 -rotate-6 min-[400px]:w-20 sm:-bottom-9 sm:-left-11 sm:w-36"
                   />
                 </>
               }
@@ -812,15 +874,17 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
                 {/* Centerpiece: Real Pinterest Stitched Heart + Kraft Red Rose Bouquet */}
                 <div className="relative order-1 mx-auto flex h-52 w-52 items-center justify-center sm:h-68 sm:w-68 md:order-2 md:col-span-4 md:h-76 md:w-full">
                   <img
-                    src={asset("/hari-ibu/stitched-heart.png")}
+                    src={asset("/hari-ibu/stitched-heart.webp")}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute w-48 -rotate-3 drop-shadow-[0_10px_18px_rgba(52,10,12,0.25)] sm:w-60 md:w-64"
+                    decoding="async"
+                    className="pointer-events-none absolute w-48 -rotate-3 sm:w-60 md:w-64"
                   />
                   <img
-                    src={asset("/hari-ibu/bouquet.png")}
+                    src={asset("/hari-ibu/bouquet.webp")}
                     alt="Buket mawar merah dalam kertas kraft untuk Ibu"
-                    className="relative z-10 w-40 translate-y-2 drop-shadow-[0_12px_18px_rgba(45,7,9,0.28)] sm:w-52 md:w-56"
+                    decoding="async"
+                    className="relative z-10 w-40 translate-y-2 sm:w-52 md:w-56"
                   />
                 </div>
 
@@ -854,16 +918,18 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
               decorations={
                 <>
                   <img
-                    src={asset("/hari-ibu/stitched-heart.png")}
+                    src={asset("/hari-ibu/stitched-heart.webp")}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-0.5 -top-5 z-20 w-16 rotate-12 drop-shadow-[0_8px_14px_rgba(45,7,9,0.25)] sm:-right-9 sm:-top-10 sm:w-32"
+                    decoding="async"
+                    className="pointer-events-none absolute -right-0.5 -top-5 z-20 w-16 rotate-12 sm:-right-9 sm:-top-10 sm:w-32"
                   />
                   <img
-                    src={asset("/hari-ibu/bouquet.png")}
+                    src={asset("/hari-ibu/bouquet.webp")}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-5 left-0 z-20 w-16 -rotate-6 drop-shadow-[0_10px_16px_rgba(45,7,9,0.28)] sm:-bottom-10 sm:-left-10 sm:w-36"
+                    decoding="async"
+                    className="pointer-events-none absolute -bottom-5 left-0 z-20 w-16 -rotate-6 sm:-bottom-10 sm:-left-10 sm:w-36"
                   />
                 </>
               }
@@ -970,16 +1036,18 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
               decorations={
                 <>
                   <img
-                    src={asset("/hari-ibu/stitched-heart.png")}
+                    src={asset("/hari-ibu/stitched-heart.webp")}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-0.5 -top-5 z-20 w-16 rotate-12 drop-shadow-[0_8px_14px_rgba(45,7,9,0.25)] sm:-right-8 sm:-top-9 sm:w-28"
+                    decoding="async"
+                    className="pointer-events-none absolute -right-0.5 -top-5 z-20 w-16 rotate-12 sm:-right-8 sm:-top-9 sm:w-28"
                   />
                   <img
-                    src={asset("/hari-ibu/bouquet.png")}
+                    src={asset("/hari-ibu/bouquet.webp")}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-5 left-0 z-20 w-16 -rotate-6 drop-shadow-[0_10px_16px_rgba(45,7,9,0.28)] sm:-bottom-9 sm:-left-9 sm:w-32"
+                    decoding="async"
+                    className="pointer-events-none absolute -bottom-5 left-0 z-20 w-16 -rotate-6 sm:-bottom-9 sm:-left-9 sm:w-32"
                   />
                 </>
               }
@@ -1025,7 +1093,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
         aria-label="Navigasi halaman kartu Hari Ibu"
         className="relative z-30 flex items-center justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1 sm:px-4 sm:pb-6"
       >
-        <div className="flex items-center gap-1.5 rounded-full border border-[#f5e3c3]/35 bg-[#53060a]/84 px-2 py-1.5 text-[#fdf2dd] shadow-[0_10px_24px_rgba(32,3,4,0.48)] backdrop-blur-sm sm:gap-3 sm:px-3.5">
+        <div className="flex items-center gap-1.5 rounded-full border border-[#f5e3c3]/40 bg-[#53060a]/92 px-2 py-1.5 text-[#fdf2dd] shadow-[0_8px_18px_rgba(32,3,4,0.44)] sm:gap-3 sm:px-3.5">
           <button
             type="button"
             onClick={goPrev}
