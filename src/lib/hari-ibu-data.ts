@@ -133,8 +133,8 @@ export const MEMORY_GRID_PHOTOS: {
 export const HARI_IBU_LETTER = {
   salutation: "Untuk Ibu Tersayang,",
   paragraphs: [
-    "Selamat Hari Ibu, Bu. Terima kasih sudah selalu sabar menghadapi Rafi sampai hari ini. Rafi minta maaf ya, Bu, kalau kadang masih suka ngeyel atau menunda-nunda, apalagi pas Ibu sedang mengingatkan soal sholat. Padahal Rafi tahu, Ibu mengingatkan terus itu karena Ibu sayang dan mau yang terbaik buat Rafi.",
-    "Terima kasih juga buat semua doa Ibu yang tidak pernah putus, walaupun Rafi jarang bilang langsung. Pelan-pelan Rafi mau terus belajar biar lebih rajin sholatnya dan bisa bikin Ibu tenang. Semoga Ibu selalu sehat, panjang umur, dan bahagia. Sayang Ibu selalu.",
+    "Selamat Hari Ibu, Bu. Terima kasih sudah selalu sabar menghadapi Rafi sampai hari ini. Rafi minta maaf ya, Bu, kalau kadang masih seneng ngeyel atau nunda nunda kalo disuruh, apalagi pas Ibu lagi bangunin sholat subuh. Padahal Rafi tahu, Ibu mengingatkan terus itu karena Ibu sayang dan mau yang terbaik buat Rafi.",
+    "Terima kasih juga buat semua doa Ibu yang tidak pernah putus, walaupun Rafi jarang bilang langsung. Pelan-pelan Rafi mau terus belajar biar lebih rajin sholatnya tanpa harus di ingetin ibu. Semoga Ibu selalu sehat, panjang umur, dan bahagia.",
   ],
   closing: "Dari anakmu,",
   signature: "Rafi",
