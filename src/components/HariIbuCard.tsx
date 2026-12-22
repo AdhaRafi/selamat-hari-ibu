@@ -89,44 +89,6 @@ function EnvelopeSmallIcon({ className }: { className?: string }) {
   );
 }
 
-function VolumeOnIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-    </svg>
-  );
-}
-
-function VolumeOffIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-      <line x1="23" y1="9" x2="17" y2="15" />
-      <line x1="17" y1="9" x2="23" y2="15" />
-    </svg>
-  );
-}
-
 function CloseXIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -254,8 +216,6 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
   const [stage, setStage] = useState<Stage>("closed");
   const [cardIndex, setCardIndex] = useState(0);
   const [selectedPhoto, setSelectedPhoto] = useState<MomPhoto | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [musicActive, setMusicActive] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeRafRef = useRef<number | null>(null);
@@ -306,7 +266,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
 
   const startMusicFromGesture = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || !soundEnabled) return;
+    if (!audio) return;
     try {
       audio.currentTime = 0;
       audio.volume = 0;
@@ -314,73 +274,37 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
       if (playPromise && typeof playPromise.then === "function") {
         playPromise
           .then(() => {
-            setMusicActive(true);
             fadeVolume(audio, 0.02, 0.72, 1600);
           })
-          .catch(() => {
-            setMusicActive(false);
-          });
+          .catch(() => {});
       } else {
-        setMusicActive(true);
         fadeVolume(audio, 0.02, 0.72, 1600);
       }
     } catch {
-      setMusicActive(false);
+      // Best-effort autoplay
     }
-  }, [fadeVolume, soundEnabled]);
-
-  const toggleSound = useCallback(() => {
-    const audio = audioRef.current;
-    if (soundEnabled) {
-      setSoundEnabled(false);
-      if (audio && !audio.paused) {
-        fadeVolume(audio, audio.volume, 0, 320, () => {
-          audio.pause();
-          setMusicActive(false);
-        });
-      } else {
-        setMusicActive(false);
-      }
-    } else {
-      setSoundEnabled(true);
-      if (audio && stage !== "closed") {
-        audio.volume = 0.02;
-        const p = audio.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            setMusicActive(true);
-            fadeVolume(audio, 0.02, 0.72, 700);
-          }).catch(() => setMusicActive(false));
-        }
-      }
-    }
-  }, [fadeVolume, soundEnabled, stage]);
+  }, [fadeVolume]);
 
   const openEnvelope = useCallback(() => {
     if (stage !== "closed") return;
-    if (soundEnabled) {
-      playEnvelopeOpenSfx();
-      startMusicFromGesture();
-    }
+    playEnvelopeOpenSfx();
+    startMusicFromGesture();
     setCardIndex(0);
     setStage("blooming");
-  }, [soundEnabled, stage, startMusicFromGesture]);
+  }, [stage, startMusicFromGesture]);
 
   const revealCards = useCallback(() => {
     if (stage !== "blooming") return;
-    if (soundEnabled) {
-      playBloomRevealSfx();
-      // Retry music start if browser held back initial audio on first click
-      const audio = audioRef.current;
-      if (audio && audio.paused) {
-        startMusicFromGesture();
-      }
+    playBloomRevealSfx();
+    const audio = audioRef.current;
+    if (audio && audio.paused) {
+      startMusicFromGesture();
     }
     setStage("revealing");
     revealTimerRef.current = window.setTimeout(() => {
       setStage("opened");
     }, 860);
-  }, [soundEnabled, stage, startMusicFromGesture]);
+  }, [stage, startMusicFromGesture]);
 
   const closeEnvelope = useCallback(() => {
     if (revealTimerRef.current !== null) {
@@ -392,43 +316,37 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
       fadeVolume(audio, audio.volume, 0, 420, () => {
         audio.pause();
         audio.currentTime = 0;
-        setMusicActive(false);
       });
-    } else {
-      setMusicActive(false);
     }
     setSelectedPhoto(null);
     setCardIndex(0);
     setStage("closed");
   }, [fadeVolume]);
 
-  const goToCard = useCallback(
-    (nextIndex: number) => {
-      setCardIndex((prev) => {
-        if (prev !== nextIndex && soundEnabled) {
-          playPageTurnSfx();
-        }
-        return nextIndex;
-      });
-    },
-    [soundEnabled],
-  );
+  const goToCard = useCallback((nextIndex: number) => {
+    setCardIndex((prev) => {
+      if (prev !== nextIndex) {
+        playPageTurnSfx();
+      }
+      return nextIndex;
+    });
+  }, []);
 
   const goNext = useCallback(() => {
     setCardIndex((prev) => {
       if (prev >= TOTAL_CARDS - 1) return prev;
-      if (soundEnabled) playPageTurnSfx();
+      playPageTurnSfx();
       return prev + 1;
     });
-  }, [soundEnabled]);
+  }, []);
 
   const goPrev = useCallback(() => {
     setCardIndex((prev) => {
       if (prev <= 0) return prev;
-      if (soundEnabled) playPageTurnSfx();
+      playPageTurnSfx();
       return prev - 1;
     });
-  }, [soundEnabled]);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -730,7 +648,7 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
         </svg>
       </div>
 
-      {/* Top Safe-Area Utility Bar: Tutup Amplop + Musik Toggle + Counter */}
+      {/* Top Safe-Area Utility Bar: Tutup Amplop + Counter */}
       <header className="relative z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
         <button
           type="button"
@@ -743,28 +661,9 @@ export function HariIbuCard({ assetBase = "" }: { assetBase?: string }) {
           <span className="min-[400px]:hidden">Tutup</span>
         </button>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-pressed={soundEnabled && musicActive}
-            aria-label={soundEnabled ? "Matikan musik dan suara" : "Nyalakan musik"}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-[#f5e3c3]/35 bg-[#5a070b]/72 px-2.5 py-2 font-sans text-xs font-semibold text-[#fdf1dc] backdrop-blur-xs transition-colors hover:bg-[#5a070b]/90 min-[430px]:px-3.5"
-          >
-            {soundEnabled ? (
-              <VolumeOnIcon className="h-4 w-4 shrink-0 text-[#f2d282]" />
-            ) : (
-              <VolumeOffIcon className="h-4 w-4 shrink-0 text-[#f5d0d0]" />
-            )}
-            <span className="hidden min-[430px]:inline">
-              {soundEnabled ? "Musik" : "Hening"}
-            </span>
-          </button>
-
-          <span className="inline-flex min-h-11 items-center rounded-full border border-[#f5e3c3]/25 bg-[#5a070b]/55 px-3 font-sans text-xs font-semibold text-[#f8e7ca] backdrop-blur-xs">
-            {cardIndex + 1}/{TOTAL_CARDS}
-          </span>
-        </div>
+        <span className="inline-flex min-h-11 items-center rounded-full border border-[#f5e3c3]/25 bg-[#5a070b]/55 px-3.5 font-sans text-xs font-semibold text-[#f8e7ca] backdrop-blur-xs">
+          {cardIndex + 1}/{TOTAL_CARDS}
+        </span>
       </header>
 
       {/* Main Centered Scalloped Card Viewport */}
